@@ -15,6 +15,10 @@ La solución implementa un modelo dinámico del reloj mediante un filtro de Kalm
 - RTC DS3231SN.
 - Pulsador para la captura de eventos físicos compartidos.
 
+  [Uploading Arquitectura_modular_GNSS_RTC(1)(2).drawio…]()
+<img width="2000" height="2000" alt="ESP32-WROOM(1)" src="https://github.com/user-attachments/assets/c62ebfb4-37af-4ca6-9c9d-f16f72d3a04c" />
+
+
 ## Funcionalidades principales
 
 - Adquisición de las señales 1PPS, SQW y 32,768 kHz.
@@ -25,6 +29,9 @@ La solución implementa un modelo dinámico del reloj mediante un filtro de Kalm
 - Captura de eventos físicos para la comparación temporal entre prototipos independientes.
 - Transmisión de registros en formato JSON mediante WiFi y TCP.
 - Procesamiento y análisis de los datos experimentales mediante Python.
+
+  <img width="1251" height="920" alt="Arquitectura_modular_GNSS_RTC(1) drawio(1)" src="https://github.com/user-attachments/assets/9e2e1107-f7ff-426d-bbf3-d94545b74092" />
+
 
 ## Tecnologías utilizadas
 
