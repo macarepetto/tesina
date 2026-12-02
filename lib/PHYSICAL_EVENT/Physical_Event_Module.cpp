@@ -51,7 +51,6 @@ bool PhysicalEventModule::consume(PhysicalEventSample& out) {
     return available;
 }
 
-// MISMO armado que estaba en publicarEventosFisicos() del main.
 // No se consulta RTC, GNSS, SQW, Kalman, ni se envia telemetria.
 void PhysicalEventModule::fillRecord(JsonLogRecord& record,
                                      const PhysicalEventSample& event) const {

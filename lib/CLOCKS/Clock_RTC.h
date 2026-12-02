@@ -5,8 +5,8 @@
 #include "Tick_Capture.h"
 #include "RTC_Module.h"
 
-// Port fiel de RTC_SQW_Clock_Module: la FECHA/HORA viene del DS3231
-// por I2C, se ancla al SQW, y sólo la fracción proviene del PCNT de 32k.
+// FECHA/HORA viene del DS3231 por I2C, se ancla al SQW, 
+// y sólo la fracción proviene del PCNT de 32k.
 // El avance RTC no usa PPS ni entrena Kalman; permite una calibracion
 // inicial EXTERNA de la hora reconstruida, sin ajustar el DS3231.
 class ClockRTC : public Clock {

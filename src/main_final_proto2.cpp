@@ -11,8 +11,6 @@ Setup app("prototipo-2");
 PhysicalEventModule physical_event(app.pcnt());
 static bool rtc_sincronizado_utc = false;
 static uint32_t rtc_sync_pps_seq = 0;
-//static uint32_t rtc_sync_inicio_post_pps_us = 0;
-//static uint32_t estadistica_inicio_pps_seq = 0;
 static bool kalman_entrenado = false;
 
 static bool utcListaParaInicializar(DateTime* rmc_out = nullptr) {
@@ -35,7 +33,6 @@ static void sincronizarRtcConUtcEnPps(uint32_t seq, uint32_t pps_us,
         app.clockRtc().invalidateOnCalendarWrite();
         rtc_sincronizado_utc = true;
         rtc_sync_pps_seq = seq;
-        //rtc_sync_inicio_post_pps_us = inicio_post_pps_us;
     }
 }
 
@@ -155,6 +152,7 @@ void loop() {
     static uint32_t last_holdover_predict_ms = 0;
     static uint32_t holdover_steps = 0;
     static bool en_holdover = false;
+    static bool confirmacion_pps_pendiente = false;
 
     TickEdgeSample muestra_pps;
     const bool hay_muestra = app.pps().consume(muestra_pps);
@@ -176,7 +174,7 @@ void loop() {
         if (pps_perdido && corresponde_predecir) {
             en_holdover = true;
             holdover_steps++;
-            app.kalman().predict(); // IGUAL a main_kalman.cpp
+            app.kalman().predict();
             Kalman_State state = app.kalman().getState();
 
             JsonLogRecord record = recordBase(JsonLogType::HOLDOVER, now_ms);
@@ -233,11 +231,6 @@ void loop() {
     const bool interval_valid = seq_delta > 0 &&
         timing_error_us <= Setup::PPS_TIME_TOLERANCE_US;
 
-    // if (interval_valid && seq_delta == 1 && !venia_de_holdover) {
-    //     const int64_t diff_candidato = int64_t(ticks_window) - 32768LL;
-    //     diff_outlier = (diff_candidato > MAX_DIFF_TICKS) ||
-    //                    (diff_candidato < -MAX_DIFF_TICKS);
-    // }
     const bool pps_apto_para_inicio =
         pending == 1 && seq_delta == 1 && interval_valid &&
         !venia_de_holdover;
@@ -295,28 +288,41 @@ void loop() {
         diff = int64_t(ticks_window) - expected_ticks;
         diff_outlier = (diff > Setup::MAX_DIFF_TICKS) ||
                        (diff < -Setup::MAX_DIFF_TICKS);
-        if (!diff_outlier) offset_ticks += diff;
     }
+
+    // Solo tras una ANOMALIA detectada fuera de HOLDOVER, pedir un
+    // PPS normal de confirmacion antes de reanudar acumulacion y Kalman.
+    // Un HOLDOVER normal no activa esta proteccion (conserva su comportamiento).
+    const bool confirmacion_pendiente_antes = confirmacion_pps_pendiente;
+    if ((!interval_valid && !venia_de_holdover) || diff_outlier) {
+        confirmacion_pps_pendiente = true;
+    } else if (confirmacion_pps_pendiente && interval_valid &&
+               !venia_de_holdover && !diff_outlier && seq_delta == 1) {
+        confirmacion_pps_pendiente = false;
+    }
+    const bool pps_contabilizable =
+        interval_valid && !venia_de_holdover && !diff_outlier &&
+        !confirmacion_pendiente_antes;
+    if (pps_contabilizable) offset_ticks += diff;
 
     bool kalman_actualizado = false;
     bool kalman_prediccion = false;
     Kalman_State kalman_state;
-    if (interval_valid && seq_delta == 1 && !diff_outlier &&
-        !venia_de_holdover) {
+    if (pps_contabilizable && seq_delta == 1) {
         app.kalman().predict();
         kalman_prediccion = true;
         app.kalman().updatePhi(double(offset_ticks));
         kalman_state = app.kalman().getState();
         kalman_actualizado = true;
         kalman_entrenado = true;
-        // if (estadistica_inicio_pps_seq == 0)
-        //     estadistica_inicio_pps_seq = seq;
     } else {
         kalman_state = app.kalman().getState();
         kalman_actualizado = false;
         kalman_prediccion = false;
     }
 
+    // Mantener la reconstruccion original de segundos de ClockGNSS.
+    // No modificar offset_ticks con el primer PPS de reenganche.
     app.clockGnss().observePpsInterval(
         venia_de_holdover, elapsed_us, seq_delta, pending, ticks_window);
     DateTime gnss_local(2000, 1, 1, 0, 0, 0);
@@ -342,8 +348,7 @@ void loop() {
     record.has_pps = true;
     record.pps = muestra_pps;
     record.interval_valid = interval_valid;
-    record.has_offset_ticks =
-        interval_valid && !diff_outlier && !venia_de_holdover;
+    record.has_offset_ticks = pps_contabilizable;
     record.offset_ticks = offset_ticks;
     record.kalman_prediccion = kalman_prediccion;
     record.kalman_actualizado = kalman_actualizado;

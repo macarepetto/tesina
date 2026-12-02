@@ -106,7 +106,7 @@ bool ClockRTC::getRawTimeAtTicks(uint64_t ticks, int64_t& time_us) {
     if (!anchor_valid_ || ticks < anchor_ticks_ ||
         ticks - anchor_ticks_ > MAX_ELAPSED_TICKS ||
         anchor_epoch_s_ <= 0) return false;
-    // Igual a RTC_SQW_Time_Math::convert: redondeo entero al us.
+    // Redondeo entero al us.
     time_us = anchor_epoch_s_ * 1000000LL +
               ticksToUs(ticks - anchor_ticks_);
     return true;

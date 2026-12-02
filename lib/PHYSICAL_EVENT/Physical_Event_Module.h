@@ -29,7 +29,7 @@ public:
     void fillPpsAge(JsonLogRecord& record, const PhysicalEventSample& event,
                     const TickEdgeSample& last_pps) const;
 private:
-    static constexpr uint32_t DEBOUNCE_US = 120000UL; // Del modulo antiguo.
+    static constexpr uint32_t DEBOUNCE_US = 120000UL;
     static constexpr uint8_t CAPACITY = 8;
     portMUX_TYPE mux_ = portMUX_INITIALIZER_UNLOCKED;
     PhysicalEventSample pending_[CAPACITY];

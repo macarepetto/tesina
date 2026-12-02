@@ -5,20 +5,16 @@
 #include "Kalman_Filter.h"
 
 // Reloj GNSS construido con la etiqueta RMC validada y la secuencia PPS.
-// Port de la parte GNSS de Three_Clocks_Module; no lee I2C,
 // no modifica Kalman, no consume capturas PPS ni usa la hora del RTC.
 class ClockGNSS : public Clock {
 public:
     explicit ClockGNSS(PcntExtended& counter) : Clock(counter) {}
 
-    // Misma recuperación de segundos que Three_Clocks_Module.
     void observePpsInterval(bool coming_from_holdover,
                             uint32_t elapsed_us, uint32_t seq_delta,
                             uint32_t pending, uint32_t ticks_window);
 
-    // Misma asociación, detección de discrepancias y reanclaje que
-    // Three_Clocks_Module::appendJson(). Se ejecuta DESPUES del
-    // procesamiento PPS en main, sin añadir otras validaciones GNSS.
+    // Se ejecuta DESPUES del procesamiento PPS en main, sin añadir otras validaciones GNSS.
     bool observePps(bool pps_usable, uint32_t seq, uint64_t ticks,
                     const Kalman_State* state, bool rmc_recent,
                     const DateTime& gnss_local, bool rtc_synced,

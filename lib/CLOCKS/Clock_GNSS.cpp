@@ -26,8 +26,6 @@ void ClockGNSS::observePpsInterval(
     uint32_t seq_delta, uint32_t pending, uint32_t ticks_window) {
     if (!base_.available || !coming_from_holdover) return;
 
-    // Trasladado de Three_Clocks_Module::observePpsInterval(), sin cambios
-    // en la tolerancia ni en las condiciones de reconstrucción.
     const uint32_t rounded = uint32_t((uint64_t(elapsed_us) + 500000ULL) /
                                        1000000ULL);
     const uint64_t reference_us = uint64_t(rounded) * 1000000ULL;
