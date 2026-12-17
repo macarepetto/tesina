@@ -54,4 +54,8 @@ Grupo de Geomática Aplicada – IPGP, CONICET-CENPAT.
 
 **Autora:** María Macarena Repetto.
 
+**Tutor:** Ing. Federico Ares.
+
+**Cotutores:** Dr. Nicolás Scivetti y Lic. Sebastián Lucas.*
+
 **Año:** 2026.
