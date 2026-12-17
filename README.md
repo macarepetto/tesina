@@ -40,9 +40,9 @@ La solución implementa un modelo dinámico del reloj mediante un filtro de Kalm
 
 ## Resultados experimentales
 
-Los ensayos realizados con dos prototipos independientes permitieron obtener reducciones del error absoluto medio (MAE) del RTC calibrado respecto del GNSS del 98,86 % y 95,70 %, respectivamente, mediante la aplicación del filtro de Kalman.
+Los ensayos realizados con dos prototipos independientes permitieron obtener reducciones del error absoluto medio (MAE) del RTC calibrado respecto del GNSS del 98,84 % y 95,70 %, respectivamente, mediante la aplicación del filtro de Kalman.
 
-Asimismo, se obtuvo una reducción del 96,23 % en la separación temporal absoluta media entre ambos prototipos, considerando los últimos instantes comparables de las siete corridas principales.
+Asimismo, se obtuvo una reducción del 96,17 % en la separación temporal absoluta media entre ambos prototipos, considerando los últimos instantes comparables de las siete corridas principales.
 
 ## Contexto académico
 
