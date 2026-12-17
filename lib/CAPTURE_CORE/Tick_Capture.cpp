@@ -16,8 +16,6 @@ void IRAM_ATTR PeriodicTickCapture::router(void* arg) {
     static_cast<PeriodicTickCapture*>(arg)->onPeriod();
 }
 
-/// AGREGAR VALIDACION DE HOLDOVER
-/// 
 void IRAM_ATTR PeriodicTickCapture::onPeriod() {
     const uint32_t now_us = micros();
     // No sostener el lock del capturador mientras tomamos el lock del PCNT.
